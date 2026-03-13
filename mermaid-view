@@ -1,0 +1,33 @@
+#!/bin/bash
+
+# Clipboard tool: xclip (X11) or wl-paste (Wayland)
+if command -v xclip &>/dev/null; then
+    code=$(xclip -selection clipboard -o 2>/dev/null)
+elif command -v wl-paste &>/dev/null; then
+    code=$(wl-paste 2>/dev/null)
+else
+    notify-send "Mermaid" "No clipboard tool found (install xclip or wl-clipboard)"
+    exit 1
+fi
+
+if [ -z "$code" ]; then
+    notify-send "Mermaid" "No content in clipboard"
+    exit 1
+fi
+
+url=$(python3 -c "
+import json, zlib, base64, sys
+
+code = sys.stdin.read()
+state = json.dumps({
+    'code': code,
+    'mermaid': {'theme': 'default'},
+    'autoSync': True,
+    'updateDiagram': True
+})
+compressed = zlib.compress(state.encode('utf-8'), 9)
+encoded = base64.urlsafe_b64encode(compressed).decode('utf-8').rstrip('=')
+print(f'https://mermaid.live/view#pako:{encoded}')
+" <<< "$code")
+
+xdg-open "$url"

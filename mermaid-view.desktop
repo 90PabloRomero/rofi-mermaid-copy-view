@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Name=Mermaid.live
+Comment=Open clipboard diagram in Mermaid.live viewer
+Exec=mermaid-view
+Terminal=false
+Type=Application
+Icon=mermaid-view
+StartupNotify=true
